@@ -1109,7 +1109,7 @@ When the account runs out of credits, an agent can buy a top-up: extra credits a
 
 **Returns:** `status` (`open`: not paid yet; `paid`: paid, credits on their way; `completed`: the credits are in; `expired`: never paid), `credits`, `checkout_url`, `invoice_id`
 
-**`payTopup`**: pay with a one-time Link Shared Payment Token (`spt_...`) that the user approved in Link for exactly the amount `getTopupQuote` gave. For agents that run Link's CLI; otherwise use `createTopupLink`. A token buys one top-up. Link's agent wallet is not available in every country: see [Stripe's page on shared payment tokens](https://docs.stripe.com/agentic-commerce/concepts/shared-payment-tokens).
+**`payTopup`**: pay with a one-time Link Shared Payment Token (`spt_...`) that the user approved in Link for exactly the amount `getTopupQuote` gave. For agents that run Link's CLI; otherwise use `createTopupLink`. A token buys one top-up. Link's agent wallet is for customers in the US and Canada for now: see [Stripe's Link Agent Wallet page](https://docs.stripe.com/agentic-commerce/agents/link-agent-wallet).
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
