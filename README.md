@@ -7,7 +7,7 @@ Generate game assets using AI through the [Model Context Protocol (MCP)](https:/
 | Category | Capabilities |
 |----------|-------------|
 | **Images** | Sprites, icons, screenshots, backgrounds, UI assets, textures, background removal, upscaling, pixel-art conversion, normal maps |
-| **3D Models** | Character images ready for a 3D model (from a prompt, or your own image redrawn as a 3D render), convert 2D images to GLB models with PBR textures (prop or the more detailed hero model, rigged in the same call if you like), auto-rig models (skeleton + skin weights, engine-ready joint naming), text-driven skeletal animation, reusable animations generated from a text prompt and kept on your account, retarget curated animation presets or your own animations onto rigged models (mirrored if you like) |
+| **3D Models** | Character images ready for a 3D model (from a prompt, or your own image redrawn as a 3D render), convert 2D images to GLB models with PBR textures (prop, the more detailed hero model or the quad-mesh low-poly model, with an optional back view, rigged in the same call if you like), export them as FBX, OBJ, STL, PLY or OFF, auto-rig models (skeleton + skin weights, engine-ready joint naming), text-driven skeletal animation, reusable animations generated from a text prompt and kept on your account, retarget curated animation presets or your own animations onto rigged models (mirrored if you like) |
 | **Directional Sprites** | Render a 3D model as styled sprites from up to 8 directions that line up, in looks from pixel art to painted to 3D render, animated with a preset, one of your generated animations or your own clip, holding fitted accessories (swords, shields, helmets...), previewed for free before you render |
 | **Animation** | Animated spritesheets from static sprites (4-64 frames), keyframe animation through up to three fixed frames, motion transfer from video, presets or your generated animations, spritesheet editing (re-prompt, outpaint, loop fixing, finer-detail re-render), the same animation re-rendered from a new view, free re-export with other sheet settings, sound effects for a spritesheet |
 | **Video** | Generate short videos from images or reference images (5-15 seconds on Griffin, 3-10 on Ignis, with audio), prompt-driven video editing, 2x upscaling |
@@ -351,18 +351,18 @@ Convert a 2D image to a 3D GLB model with textures, optionally rigged in the sam
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `image` | Yes | URL or base64-encoded image, taken as the front view |
-| `model` | No | `prop` (default): low-cost, for everyday props and environment pieces. `hero`: far more detailed and accurate, for close-up assets, but slower and more expensive |
-| `back_image` | No | `prop` only: the same subject seen from behind (URL or base64), so the back of the model follows it instead of being invented. `hero` rejects it |
+| `model` | No | `prop` (default): low-cost, for everyday props and environment pieces. `hero`: far more detailed and accurate, for close-up assets, but slower and more expensive. `low-poly`: clean, game-ready quad-based meshes with artist-style topology, up to 10,000 faces. A GLB only stores triangles, so a low-poly `model_url` has each quad cut in two: `export3DModel` with `fbx` or `obj` gives the file with its quads |
+| `back_image` | No | The same subject seen from directly behind (URL or base64), in the same pose, scale and style, so the back of the model follows it instead of being invented. Works with every model, at no extra cost |
 | `texture_type` | No | `pbr` (default), `simple`, `none` |
 | `texture_size` | No | `1024`, `2048` (default) |
-| `target_num_faces` | No | Triangle count 1,000-200,000 (default: 50,000) |
+| `target_num_faces` | No | Triangle count 1,000-200,000 (default: 50,000). `low-poly` caps it at 10,000 |
 | `rig` | No | Also rig the model (skeleton + skin weights) in the same call (default: false). It gets the general rig, which suits any shape; there is no rig type to pick here (`rigModel` offers the others). Animation presets and Directional Sprites' `preset_id` retarget onto it, though not onto every model |
 | `joint_naming` | No | With `rig`: the bone naming convention, as in `rigModel` (default: `smpl`) |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
 **Returns:** `model_url` (GLB file), snapshot images from different angles, and `rigged`
 
-**Credits:** 4 per model with `prop`, 15 with `hero`; `rig` adds 1, charged only when the model comes back rigged
+**Credits:** 4 per model with `prop`, 15 with `hero`, 10 with `low-poly`; `rig` adds 1, charged only when the model comes back rigged
 **Processing time:** 60-120 seconds with `prop`; `hero` is slower
 
 ---
@@ -479,6 +479,25 @@ Apply a curated animation preset, or one of your generated animations, to an **a
 
 **Credits:** 0.5 per retarget
 **Processing time:** 30-90 seconds
+
+---
+
+### Export 3D Model (`export3DModel`)
+
+Export a GLB to another file format, or write a rigged model's animation clips into one file. Free.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `model` | Yes | URL or base64-encoded GLB to export (up to 30MB) |
+| `format` | Yes | `fbx`: a zip with the FBX and its color, normal, roughness and metallic maps; a rigged model keeps its skeleton, skin and animations. `obj`: a zip with the static OBJ, its MTL and the texture maps. `stl`, `ply`, `off`: geometry only. `glb`: the model with the given `animations` added (needs `animations`) |
+| `animations` | No | `glb` and `fbx` only, for a rigged model: up to 30 clips to write into the file, each `{animation_url, name}` with the `glb_url` that `animate3DModel` or `animate3DModelPreset` made for this model. A clip made for another model, or for this one before it was rigged again, is refused |
+| `request_id` | No | Client-provided ID; re-sending it returns the existing job |
+
+`fbx` and `obj` keep the quads of a `low-poly` model, which a GLB stores as triangles.
+
+**Returns:** `file_url`, `format`, `file_type` (`zip` for `fbx` and `obj`, else the format) and `animations` (how many clips were added)
+
+**Credits:** Free (rate limited to 20 exports per 5 minutes, 120 an hour and 1,000 a day)
 
 ---
 
