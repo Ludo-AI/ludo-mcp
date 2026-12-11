@@ -816,7 +816,7 @@ Generate a sound effect for a spritesheet animation you previously generated. Sp
 
 **Returns:** `url` of the generated audio file. The audio is also attached to the spritesheet, so it shows up as `audio_url` on that item in `listGenerations`
 
-**Credits:** 3 per call
+**Credits:** 1 per call
 
 ---
 
@@ -900,12 +900,12 @@ Generate game sound effects from text descriptions.
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `description` | Yes | Sound description (e.g., "laser gun firing", "footsteps on gravel", "coin pickup") |
-| `duration` | No | 0-10 seconds (0 = automatic) |
+| `duration` | No | 0.5-20 seconds (0 = automatic, based on the description; shorter requests are generated at 0.5s) |
 | `loop` | No | Generate a sound effect that loops seamlessly (default: false) |
 | `augment_prompt` | No | Augment the prompt behind the scenes (default: true) |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
-**Credits:** 2 per sound
+**Credits:** 0.2 per second of audio generated, at least 1, rounded to 0.1 (5s = 1, 20s = 4). A call is held for its `duration`, or for the 20-second limit (4 credits) when `duration` is 0. What is not generated is refunded when the call finishes, and everything if the job fails or is canceled.
 
 ---
 
@@ -916,12 +916,12 @@ Generate ambient soundscapes and background atmospheres from text descriptions.
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `description` | Yes | Ambiance description (e.g., "windy forest at dusk", "busy medieval market", "spaceship engine hum") |
-| `duration` | No | Duration in seconds (0 = automatic, based on the description) |
+| `duration` | No | Up to 20 seconds (0 = automatic, based on the description) |
 | `loop` | No | Generate a seamlessly looping ambience (default: true) |
 | `augment_prompt` | No | Augment the prompt behind the scenes (default: true) |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
-**Credits:** 2 per generation
+**Credits:** 0.2 per second of audio generated, at least 1, rounded to 0.1, as for `createSoundEffect`. A call is held for its `duration`, or for the 20-second limit (4 credits) when `duration` is 0. What is not generated is refunded when the call finishes, and everything if the job fails or is canceled.
 
 ---
 
@@ -933,30 +933,74 @@ Generate background music and themes.
 |-----------|----------|-------------|
 | `description` | Yes | Music description (e.g., "epic orchestral battle theme", "calm piano melody", "8-bit chiptune") |
 | `lyrics` | No | Optional lyrics for vocal tracks |
-| `duration` | No | Duration in seconds: `0` (default, automatic, based on the description) or `10`-`180` in steps of 10 |
+| `duration` | No | Duration in seconds: `0` (default, automatic, based on the description) or `10`-`300` in steps of 10 |
 | `loop` | No | Generate music that loops seamlessly (default: false) |
 | `augment_prompt` | No | Augment the prompt behind the scenes (default: true) |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
-**Credits:** 3 per track
+**Credits:** 1 per minute of audio generated, billed by the second, at least 1, rounded to 0.1 (90s = 1.5, 300s = 5). A call is held for its `duration`, or for the 300-second limit (5 credits) when `duration` is 0. What is not generated is refunded when the call finishes, and everything if the job fails or is canceled.
 
 ---
 
 ### Audio Transform (`createAudioTransform`)
 
-Remix or transform an existing audio sample using a text prompt.
+Remix an existing audio sample (music, a sound effect or an ambiance) with a text prompt. The remix is as long as the sample.
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| `sample` | Yes | URL or base64-encoded source audio sample to remix (15MB max) |
-| `prompt` | Yes | Description guiding the remix (e.g., "make it sound like an 80s synthwave track") |
-| `duration` | No | Duration in seconds: `0` (automatic, matches the source) or `10`–`180` in steps of 10 |
-| `modification_strength` | No | How strongly the source is modified, 0–1 (default: 0.6; 0 = close to original) |
+| `sample` | Yes | URL or base64-encoded source audio sample to remix (15MB max). The URL of audio you generated on Ludo in the last 30 days sends its type and lyrics along |
+| `sample_type` | No | `sfx`, `ambiance`, `music` or `speech`: picks the model for that kind of audio. Left out, it is detected from the audio. A voice cannot be remixed (use `createAudioSameStyle`) |
+| `sample_lyrics` | No | The words sung in the sample, for a music remix. Left out, they are transcribed from the audio |
+| `prompt` | No* | Description guiding the remix (e.g., "make it sound like an 80s synthwave track"). *Required for a sound effect or ambiance; for music, left out, the remix is a variation of the track |
+| `lyrics` | No | New lyrics for a song's remix, replacing the sample's own; "instrumental" removes the vocals |
+| `modification_strength` | No | How strongly the source is modified, 0-1 (default: 0.5; 0 = close to original) |
 | `loop` | No | Generate a remix that loops seamlessly (default: false) |
 | `augment_prompt` | No | Augment the prompt behind the scenes (default: true) |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
-**Credits:** 3 per generation
+`duration` is deprecated and ignored: a remix is always as long as its sample. Use `createAudioExtend` to make audio longer.
+
+**Credits:** 1 per minute of audio generated, billed by the second, at least 1, rounded to 0.1. A call is held for the sample's length when the sample is one of your generations, otherwise for the 300-second limit (5 credits). What is not generated is refunded when the call finishes, and everything if the job fails or is canceled.
+
+---
+
+### Audio Extend (`createAudioExtend`)
+
+Continue an existing audio sample (music, a sound effect or an ambiance), making it longer.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `sample` | Yes | URL or base64-encoded audio sample to continue (15MB max). The URL of audio you generated on Ludo in the last 30 days sends its type and lyrics along |
+| `sample_type` | No | `sfx`, `ambiance`, `music` or `speech`: picks the model that continues it. Left out, it is detected from the audio. A voice cannot be extended (use `createAudioSameStyle`) |
+| `sample_lyrics` | No | The words sung in the sample, for a song. Left out, they are transcribed from the audio |
+| `prompt` | No | How the audio continues (e.g., "builds up to a big finale"). Left out, it continues in the same vein |
+| `lyrics` | No | For a song, the lyrics of the new part, sung after the sample's own |
+| `duration` | No | Total length in seconds, the sample included, at most 300, and longer than the sample (HTTP 400 otherwise, when the sample is one of your generations). 0 (default) adds about 30 seconds |
+| `augment_prompt` | No | Augment the prompt behind the scenes (default: true) |
+| `request_id` | No | Client-provided ID to retrieve results later |
+
+**Credits:** only the part added to the sample is charged: 1 per minute, billed by the second, at least 1, rounded to 0.1 (a 60s sample extended to 150s = 1.5). A call is held for its `duration` (the 300-second limit when 0) minus the sample's length when the sample is one of your generations. What is not generated is refunded when the call finishes, and everything if the job fails or is canceled.
+
+---
+
+### Music Inspired By (`createAudioSameStyle`)
+
+Make a new piece in the style of an audio sample, or turn a voice into a singer: a voice as the sample gives a song sung in that voice.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `sample` | Yes | URL or base64-encoded audio sample whose style the new piece takes (15MB max). The URL of audio you generated on Ludo in the last 30 days sends its type and lyrics along |
+| `sample_type` | No | `sfx`, `ambiance`, `music` or `speech` (a voice): picks the model. Left out, it is detected from the audio |
+| `sample_lyrics` | No | The words sung or spoken in the sample. Left out, they are transcribed from the audio |
+| `prompt` | Yes | The new piece to make (e.g., "calm village theme", "tense boss fight") |
+| `lyrics` | No | Lyrics for the new piece, sung in the sample's style (in the sample's voice, for a voice); "instrumental" for no vocals |
+| `duration` | No | Length in seconds, at most 300. Music and voices take at least 10 (0 gives 30); for a sound effect or ambiance, 0 gives the sample's length |
+| `modification_strength` | No | How far the new piece departs from the sample's style, 0-1 (default: 0.5; 0 = closest) |
+| `loop` | No | Make music that loops seamlessly (default: false) |
+| `augment_prompt` | No | Augment the prompt behind the scenes (default: true) |
+| `request_id` | No | Client-provided ID to retrieve results later |
+
+**Credits:** 1 per minute of audio generated, billed by the second, at least 1, rounded to 0.1. A call is held for its `duration`, or for the 300-second limit (5 credits) when `duration` is 0. What is not generated is refunded when the call finishes, and everything if the job fails or is canceled.
 
 ---
 
@@ -983,12 +1027,13 @@ Clone a voice from an audio sample.
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| `text` | Yes | Text to speak (max 250 characters) |
-| `sample` | Yes | URL or base64 audio sample for voice cloning |
+| `text` | Yes | Text to speak (max 1,000 characters) |
+| `sample` | Yes | URL or base64 audio sample for voice cloning. The URL of a voice you generated on Ludo in the last 30 days sends its type and the line it says along |
+| `sample_lyrics` | No | The words spoken in the sample. Left out, they are transcribed from the audio |
 | `delivery` | No | How the line is said, e.g. "angry, shouting" or "whispering, out of breath" (max 50 characters) |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
-**Credits:** 2 per generation
+**Credits:** 10 per 1,000 characters of text, at least 0.5, rounded to 0.1 (120 characters = 1.2, 1,000 = 10). A call is held for the length of its text. What is not generated is refunded when the call finishes, and everything if the job fails or is canceled.
 
 ---
 
@@ -998,14 +1043,14 @@ Use preset voices for text-to-speech.
 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
-| `text` | Yes | Text to speak (max 250 characters) |
+| `text` | Yes | Text to speak (max 1,000 characters) |
 | `voice_preset_id` | Yes | `Serious woman`, `Wise woman`, `Calm woman`, `Patient man`, `Determined man`, `Deep voice man`, `Teen boy`, `Sweet girl`, etc. |
 | `emotion` | No | `Default`, `Happy`, `Sad`, `Angry`, `Fearful`, `Disgusted`, `Surprised`, `Neutral`. Only for the descriptive voices (e.g. `Serious woman`); a first-name voice returns HTTP 400 for any emotion other than `Default` |
 | `delivery` | No | How the line is said, e.g. "angry, shouting" or "whispering, out of breath" (max 50 characters). Only for the first-name voices (e.g. `Rachel`); a descriptive voice returns HTTP 400 - use `emotion` instead |
 | `language` | No | `auto`, `English`, `Spanish`, `French`, `German`, `Japanese`, `Korean`, etc. |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
-**Credits:** 1 per generation
+**Credits:** 5 per 1,000 characters of text, at least 0.5, rounded to 0.1 (120 characters = 0.6, 1,000 = 5). A call is held for the length of its text. What is not generated is refunded when the call finishes, and everything if the job fails or is canceled.
 
 ---
 
