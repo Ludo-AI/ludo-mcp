@@ -314,6 +314,19 @@ The same image at a higher resolution, up to 4x, with the result capped at 2048p
 
 **Credits:** 0.5 per image
 
+### Convert to SVG (`convertToSvg`)
+
+The same picture as an SVG (vector shapes) at the image's own size. It works best on clean graphic styles such as UI elements, icons and flat illustrations. An image the converter cannot handle is refused with HTTP 400 and a message saying why; nothing is charged then.
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `image` | Yes | URL or base64-encoded image, up to 15MB |
+| `request_id` | No | Client-provided ID to retrieve results later |
+
+**Returns:** `svg_url` (the SVG file), `url` (a WebP preview of it, at most 512px on its longest side), and `width` and `height` (the SVG's size, the same as the input image's)
+
+**Credits:** 1 per image
+
 ### Convert to Pixel Art (`convertToPixelArt`)
 
 Any art, broken AI pixel art or pixel art comes back as pixel art at about the input's own size. Synchronous: the call answers with the result directly, with no job to poll.
@@ -739,7 +752,7 @@ Edit a spritesheet you previously generated: re-prompt its animation, outpaint b
 | `prompt` | No | Edit instruction. Required for `prompt` mode, optional for `outpaint`, not accepted for `fix_loop` or `improve` |
 | `images` | No | Up to 5 reference images (URL or base64) to guide the edit |
 | `duration` | No | Output length in seconds (per model, as on `animateSprite`). Omit to keep the source spritesheet's duration. It does not change the price of `fix_loop`, `outpaint` or `improve`, which bill the source spritesheet's video length |
-| `model` | No | `hydra` (default), `griffin-hd` (Griffin, up to 5s). Legacy: `forge`, `forge-pixel`. `ignis` and `ignis-pixel` do not edit. Omit to keep the source spritesheet's model. Only used by `prompt` mode; `outpaint`, `fix_loop` and `improve` run a fixed pipeline and ignore it |
+| `model` | No | `hydra` (default), `griffin-hd` (Griffin, up to 5s), `ignis` (the cheap alternative for appearance edits: it keeps the original motion and timing, edits up to 5s and speeds a longer animation up to fit, keeps tiling animations seamless and a pixel-art sheet on its pixel grid). Legacy: `forge`, `forge-pixel`. `ignis-pixel` does not edit: send `ignis` for pixel art too. Omit to keep the source spritesheet's model. Only used by `prompt` mode; `outpaint`, `fix_loop` and `improve` run a fixed pipeline and ignore it |
 | `crop` | No | Crop frames to fit content. Omit to keep the source's setting |
 | `loop` | No | Trim animation for seamless loop (default: true) |
 | `frames` | No | Frames in the output spritesheet: `4`, `9`, `16`, `25`, `36`, `49`, `64`. Defaults to the source's frame count |
@@ -753,7 +766,7 @@ Edit a spritesheet you previously generated: re-prompt its animation, outpaint b
 
 **Returns:** same shape as `animateSprite` (`spritesheet_url`, `video_url`, `gif_url`, `num_frames`, `num_cols`, `num_rows`, ...). New audio is generated only by `prompt` edits on hydra; `fix_loop`, `outpaint` and `improve` keep the source spritesheet's `audio_url` when it had one
 
-**Credits:** `fix_loop`, `outpaint` and `improve`: flat 1 credit per second of output, held for and capped at the source spritesheet's video length, no minimum, model ignored (a 3s sheet = 3, whatever `duration` you pass). `prompt` edits: per model - Hydra 3/sec (3s = 9), Griffin flat 10, legacy Forge / Forge Pixel 2/sec, no minimum (3s = 6)
+**Credits:** `fix_loop`, `outpaint` and `improve`: flat 1 credit per second of output, held for and capped at the source spritesheet's video length, no minimum, model ignored (a 3s sheet = 3, whatever `duration` you pass). `prompt` edits: per model - Hydra 3/sec (3s = 9), Griffin flat 10, Ignis 1.5/sec (3s = 4.5), legacy Forge / Forge Pixel 2/sec, no minimum (3s = 6)
 
 ### Rotate Spritesheet (`rotateSpritesheet`)
 
