@@ -249,17 +249,16 @@ Generate a new pose for an existing sprite. **Use this BEFORE `animateSprite`** 
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `image` | Yes | URL or base64-encoded sprite image |
-| `pose` | Yes | Target pose: `Idle (Front)`, `Idle (Back)`, `Idle (Left Facing)`, `Idle (Right Facing)`, `Walk (Left)`, `Walk (Right)`, `Run (Left)`, `Run (Right)`, `Crouching`, `Crawling`, `Sitting`, `Attack Ready`, `Jump Preparation`, `Defending / Blocking`, `Flying`, `Sleeping`, or `Other` (with a free-text `description`) |
-| `description` | No | Additional instructions to guide pose generation |
+| `prompt` | Yes | The new pose in your own words, e.g. `lying on the ground on their back`, `crouching behind a shield`, `mid-jump with both arms raised`. Describe only the pose; the character, its look and the camera stay as they are |
 | `n` | No | Number of variations (1-4, default: 1) |
 | `save_normals` | No | Also make a normal map of each image, for 2.5D lighting, returned as `normal_map_url` (default: false). Free |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
-**Returns:** `url`, `pose`, `motion_prompt`
+**Returns:** `url`, `model`, `prompt` (the prompt as the model received it)
 
 **Example workflow:**
-1. Generate a "Walk (Left)" pose with `generatePose`
-2. Use the returned `motion_prompt` directly in `animateSprite` for optimal animation results
+1. Pose the character at the start of the motion with `generatePose` (`prompt`: `mid-stride, running to the right`)
+2. Animate the result with `animateSprite`, describing the motion in its own `motion_prompt`
 
 **Credits:** 0.5 per image
 
@@ -273,12 +272,13 @@ Rotate the camera view of an existing sprite to a new angle, keeping the same ch
 |-----------|----------|-------------|
 | `image` | Yes | URL or base64-encoded sprite image |
 | `camera_rotation` | Yes | Camera azimuth in degrees: `0` (front), `45` (front-right), `90` (right side), `135` (back-right), `180` (back), `-135` (back-left), `-90` (left side), `-45` (front-left) |
-| `camera_elevation` | No | Camera tilt in degrees: `0` (eye-level), `30` (elevated), `60` (high-angle). Omit to keep the sprite's current elevation. |
 | `n` | No | Number of variations (1-4, default: 1) |
 | `save_normals` | No | Also make a normal map of each image, for 2.5D lighting, returned as `normal_map_url` (default: false). Free |
 | `request_id` | No | Client-provided ID to retrieve results later |
 
-**Returns:** `url`, `camera_rotation`, `camera_elevation`
+**Returns:** `url`, `camera_rotation`
+
+The camera keeps the sprite's own height. To change it, edit the sprite with `editImage`.
 
 **Credits:** 0.5 per image
 
