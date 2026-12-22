@@ -33,7 +33,7 @@ The server speaks Streamable HTTP at `https://mcp.ludo.ai/mcp`. Every client sen
 Authorization: ApiKey YOUR_API_KEY
 ```
 
-Setups for eleven clients, including Windsurf, Cline, Zed and Kiro, are on [ludo.ai/developers/mcp](https://ludo.ai/developers/mcp).
+Setups for twelve clients, including Antigravity, OpenCode, Windsurf, Cline, Zed and Kiro, are on [ludo.ai/developers/mcp](https://ludo.ai/developers/mcp).
 
 #### Claude Code
 
