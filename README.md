@@ -364,7 +364,7 @@ Convert a 2D image to a 3D GLB model with textures, optionally rigged in the sam
 | Parameter | Required | Description |
 |-----------|----------|-------------|
 | `image` | Yes | URL or base64-encoded image, taken as the front view |
-| `model` | No | `prop` (default): low-cost, for everyday props and environment pieces. `hero`: far more detailed and accurate, for close-up assets, but slower and more expensive. `low-poly`: clean, game-ready quad-based meshes with artist-style topology, up to 10,000 faces. A GLB only stores triangles, so a low-poly `model_url` has each quad cut in two: `export3DModel` with `fbx` or `obj` gives the file with its quads |
+| `model` | No | `prop` (default): low-cost, for simple characters, props, and environment pieces. `hero`: far more detailed and accurate, for close-up assets, but slower and more expensive. `low-poly`: clean, game-ready quad-based meshes with artist-style topology, up to 10,000 faces. A GLB only stores triangles, so a low-poly `model_url` has each quad cut in two: `export3DModel` with `fbx` or `obj` gives the file with its quads |
 | `back_image` | No | The same subject seen from directly behind (URL or base64), in the same pose, scale and style, so the back of the model follows it instead of being invented. Works with every model, at no extra cost |
 | `texture_type` | No | `pbr` (default), `simple`, `none` |
 | `texture_size` | No | `1024`, `2048` (default) |
